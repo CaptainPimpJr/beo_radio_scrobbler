@@ -10,9 +10,12 @@ async def check_standby() -> bool:
     headers = {
     'Content-Type': 'application/json'
     }
-
-    async with httpx.AsyncClient() as client:
-        resp = await client.request('GET', url, headers=headers)
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.request('GET', url, headers=headers)
+    except Exception as e:
+        logger.error(f"Error in check_standby: {e}")
+        return False
             
     d = resp.json()
         
@@ -24,9 +27,12 @@ async def check_radio_active() -> bool:
     headers = {
       'Content-Type': 'application/json'
     }
-
-    async with httpx.AsyncClient() as client:
-        resp = await client.request('GET', url, headers=headers)
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.request('GET', url, headers=headers)
+    except Exception as e:
+        logger.error(f"Error in check_radio_active: {e}")
+        return False
 
     d = resp.json()
     return d['primaryExperience']['source']['friendlyName'] == 'B&O Radio' and d['primaryExperience']['source']['inUse'] == True
