@@ -2,7 +2,7 @@ import pylast
 import arrow
 import asyncio
 import os
-from ..config import logger, LOCAL_TIMEZONE, LASTFM_USERNAME, LASTFM_PASSWORD, LASTFM_API_KEY, LASTFM_API_SECRET
+from ..config import logger, LOCAL_TIMEZONE, LASTFM_USERNAME, LASTFM_PASSWORD, LASTFM_API_KEY, LASTFM_API_SECRET, LASTFM_TIER
 
 
 async def most_recent_scrobble(network: pylast.LastFMNetwork) -> tuple:
@@ -61,16 +61,17 @@ async def scrobbler_action(artist: str, title: str, timestamp: str) -> None:
         logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
         return
     
-    # check for double scrobble
-    try:
-        if await double_scrobble_check(artist, title, network):
-            # either duplicate or error
-            logger.info(f"Track already scrobbled: {artist} - {title}")
+    # check for double scrobble - only for LAST.FM PRO TIER
+    if LASTFM_TIER != 'free':
+        try:
+            if await double_scrobble_check(artist, title, network):
+                # either duplicate or error
+                logger.info(f"Track already scrobbled: {artist} - {title}")
+                return
+        except Exception as e:
+            logger.error(f"Error during double scrobble check: {e}")
+            logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
             return
-    except Exception as e:
-        logger.error(f"Error during double scrobble check: {e}")
-        logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
-        return
 
     timestamp = arrow.get(
                 timestamp, 
@@ -94,17 +95,18 @@ async def scrobbler_action(artist: str, title: str, timestamp: str) -> None:
     # wait a moment to allow Last.fm to process the scrobble
     await asyncio.sleep(2)
     
-    # check if scrobble was successful
-    try:
-        if await double_scrobble_check(artist, title, network):
-            # either duplicate or error
-            logger.log("SCROBBLE", f"Successfully scrobbled: {artist} - {title}")
-        else:
-            logger.error(f"Scrobble verification failed for:")
+    # check if scrobble was successful - only for LAST.FM PRO TIER
+    if LASTFM_TIER != 'free':
+        try:
+            if await double_scrobble_check(artist, title, network):
+                # either duplicate or error
+                logger.log("SCROBBLE", f"Successfully scrobbled: {artist} - {title}")
+            else:
+                logger.error(f"Scrobble verification failed for:")
+                logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
+        except Exception as e:
+            logger.error(f"Error during scrobble verification: {e}")
             logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
-    except Exception as e:
-        logger.error(f"Error during scrobble verification: {e}")
-        logger.log("SCROBBLE", f"Scrobble not confirmed: {artist} - {title}")
 
 
     return

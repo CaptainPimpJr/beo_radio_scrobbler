@@ -12,3 +12,8 @@ After reading more sorowly through pylast documentation and last.fm API document
 
 ### 2026-02-01
 Checking if the device is running or the radio is active (when the device is turned on) needs try/except as well, there might be some errors in the stream leading to unhandled errors. 
+
+### 2026-12-08
+Since LAST.FM has changed the API use, detecting the last scrobble to prevent duplication is no longer possible. 
+The procedure is improved to protect double scrobles by making use of a variable that holds the currently playing artist with song.  
+In addition a environment variable (INTEGER) is introduced to make sure tracks are scrobbled after an amount of seconds stated in the variable. This protects tracks from being scrobled when stations are switched. Recommended time window 60 sec. But if the env is missing the old behaviour is still in place (0 sec).
