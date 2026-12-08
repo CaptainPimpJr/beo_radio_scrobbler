@@ -1,5 +1,5 @@
 import asyncio
-from .config import logger, RUN_MODE
+from .config import logger, RUN_MODE, LASTFM_TIER
 from .api.beo_client import check_standby, check_radio_active, get_stream
 from .utils.scheduling import sleeping_routine
 from .utils.initialization import initialize_logging, initialize_config
@@ -13,6 +13,7 @@ async def main():
 
     logger.info(f"Starting Radio Scrobbler...")
     logger.info(f"Run mode: {RUN_MODE}")
+    logger.info(f"Last.fm tier: {LASTFM_TIER}")
     while True:
         if await check_standby():
             try:

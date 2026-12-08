@@ -13,12 +13,15 @@ LASTFM_API_KEY = os.getenv("LASTFM_API_KEY", default='abcd1234')
 LASTFM_API_SECRET=os.getenv("LASTFM_API_SECRET", default='1234abcd')
 LASTFM_USERNAME=os.getenv("LASTFM_USERNAME", default='your_username')
 LASTFM_PASSWORD=os.getenv("LASTFM_PASSWORD", default='your_password')
+LASTFM_TIER=os.getenv("LASTFM_TIER", default='free')
+LISTENBRAINZ_TOKEN=os.getenv("LISTENBRAINZ_TOKEN", default='abcd1234')
 LOCAL_TIMEZONE=os.getenv("LOCAL_TIMEZONE", default='UTC')
 RUN_MODE=os.getenv("RUN_MODE", default='detect')
 BEO_IP=os.getenv("BEO_IP", default='192.168.1.100')
 LOGLEVEL=os.getenv("LOGLEVEL", default='INFO').upper()
 WORKINGHOURS_START=os.getenv("WORKINGHOURS_START", default='06:00')
 WORKINGHOURS_END=os.getenv("WORKINGHOURS_END", default='23:00')
+SCROBBLE_DELAY=int(os.getenv("SCROBBLE_DELAY", default='60')) # seconds
 
 # Robustness
 ## working hours format validation
