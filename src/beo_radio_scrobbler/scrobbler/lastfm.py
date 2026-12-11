@@ -112,7 +112,7 @@ async def scrobbler_action(artist: str, title: str, timestamp: str) -> None:
     return
 
 
-async def love_track():
+async def love_track(artist: str, title: str) -> None:
     logger.debug("Loving track...")
     try:
         network = pylast.LastFMNetwork(
@@ -125,10 +125,10 @@ async def love_track():
         logger.error(f"Error connecting to Last.fm: {e}")
         return
     
-    most_recent_artist, most_recent_title = await most_recent_scrobble(network)
+    
     try:
-        network.get_track(most_recent_artist, most_recent_title).love()
-        logger.info(f"Loved track: {most_recent_artist} - {most_recent_title}")
+        network.get_track(artist, title).love()
+        logger.info(f"Loved track: {artist} - {title}")
     except Exception as e:
         logger.error(f"Error loving track: {e}")
         

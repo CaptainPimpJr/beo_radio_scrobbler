@@ -38,7 +38,8 @@ async def love_detection() -> None:
             # Its a match: Vol up, then down.
             if love_state._base_volume < love_state._love_detection_deque[0] > love_state._love_detection_deque[1] and \
                 (-2 <= (love_state._base_volume - love_state._love_detection_deque[1]) <= 2):
-                await love_track()
+                await love_track(cur_on_air.current_artist,          # ARTIST
+                            cur_on_air.current_title)           # TITLE
 
             love_state._base_volume = love_state._love_detection_deque.pop()
             love_state._love_detection_deque.clear()
@@ -51,7 +52,8 @@ async def love_detection() -> None:
             if (love_state._base_volume < love_state._love_detection_deque[0] < love_state._love_detection_deque[1] > love_state._love_detection_deque[2] or \
                 love_state._base_volume < love_state._love_detection_deque[0] > love_state._love_detection_deque[1] > love_state._love_detection_deque[2]) and \
                 (-2 <= (love_state._base_volume - love_state._love_detection_deque[2]) <= 2):
-                await love_track()
+                await love_track(cur_on_air.current_artist,          # ARTIST
+                            cur_on_air.current_title)           # TITLE
 
             love_state._base_volume = love_state._love_detection_deque.pop()
             love_state._love_detection_deque.clear()
@@ -66,7 +68,8 @@ async def love_detection() -> None:
                 love_state._base_volume < love_state._love_detection_deque[0] < love_state._love_detection_deque[1] > love_state._love_detection_deque[2] > love_state._love_detection_deque[3] or \
                 love_state._base_volume < love_state._love_detection_deque[0] > love_state._love_detection_deque[1] > love_state._love_detection_deque[2] > love_state._love_detection_deque[3]) and \
                 (-2 <= (love_state._base_volume - love_state._love_detection_deque[3]) <= 2):
-                await love_track()
+                await love_track(cur_on_air.current_artist,          # ARTIST
+                            cur_on_air.current_title)                # TITLE
 
             love_state._base_volume = love_state._love_detection_deque.pop()
             love_state._love_detection_deque.clear()
@@ -83,7 +86,8 @@ async def love_detection() -> None:
                 love_state._base_volume < love_state._love_detection_deque[0] < love_state._love_detection_deque[1] > love_state._love_detection_deque[2] > love_state._love_detection_deque[3] > love_state._love_detection_deque[4] or \
                 love_state._base_volume < love_state._love_detection_deque[0] > love_state._love_detection_deque[1] > love_state._love_detection_deque[2] > love_state._love_detection_deque[3] > love_state._love_detection_deque[4]) and \
                 (-2 <= (love_state._base_volume - love_state._love_detection_deque[4]) <= 2):
-                await love_track()
+                await love_track(cur_on_air.current_artist,          # ARTIST
+                            cur_on_air.current_title)           # TITLE
 
             love_state._base_volume = love_state._love_detection_deque.pop()
             love_state._love_detection_deque.clear()
