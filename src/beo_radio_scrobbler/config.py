@@ -19,22 +19,7 @@ LOCAL_TIMEZONE=os.getenv("LOCAL_TIMEZONE", default='UTC')
 RUN_MODE=os.getenv("RUN_MODE", default='detect')
 BEO_IP=os.getenv("BEO_IP", default='192.168.1.100')
 LOGLEVEL=os.getenv("LOGLEVEL", default='INFO').upper()
-WORKINGHOURS_START=os.getenv("WORKINGHOURS_START", default='06:00')
-WORKINGHOURS_END=os.getenv("WORKINGHOURS_END", default='23:00')
 SCROBBLE_DELAY=int(os.getenv("SCROBBLE_DELAY", default='60')) # seconds
-
-# Robustness
-## working hours format validation
-if bool(re.match(r'^\d{2}:\d{2}$', WORKINGHOURS_START)):
-    pass
-else:
-    WORKINGHOURS_START = '06:00'
-
-if bool(re.match(r'^\d{2}:\d{2}$', WORKINGHOURS_END)):
-    pass
-else:
-    WORKINGHOURS_END = '23:00'
-
 
 # logging
 logger.remove()
