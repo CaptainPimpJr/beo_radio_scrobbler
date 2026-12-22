@@ -23,6 +23,11 @@ class MetadataParser:
         for skip_pattern in config.skip_if_contains:
             if skip_pattern in live_desc:
                 return None, None
+
+        # Check regex skip conditions
+        for skip_pattern in config.skip_if_regex:
+            if re.search(skip_pattern, live_desc):
+                return None, None
         
         # Apply parser strategy
         if config.parser_type == "delimiter_split":
