@@ -39,7 +39,7 @@ class LastFmService:
                 timestamp,
                 chosen_by_user=False
             )
-            logger.debug(f"[LAST.FM] Scrobbling: {artist} - {title} at {arrow.get(timestamp).format('YYYY-MM-DD HH:mm:ss')}")
+            logger.log("SCROBBLE", f"[LAST.FM] Scrobbling: {artist} - {title} at {arrow.get(timestamp).format('YYYY-MM-DD HH:mm:ss')}")
         except Exception as e:
             logger.error(f"[LAST.FM] Error scrobbling track: {e}")
 
@@ -57,7 +57,7 @@ class LastFmService:
             await asyncio.to_thread(
                 self.network.get_track(artist, title).love()
             )
-            logger.info(f"[LAST.FM] Loved track: {artist} - {title}")
+            logger.log("SCROBBLE", f"[LAST.FM] Loved track: {artist} - {title}")
         except Exception as e:
             logger.error(f"[LAST.FM] Error loving track: {e}")
             logger.log("SCROBBLE", f"[LAST.FM] Love not confirmed: {artist} - {title}")
@@ -98,7 +98,8 @@ class ListenBrainzService:
                 resp = await client.request('POST', f'{self.url}1/submit-listens', headers=self.auth_header, json=json_payload)
                 resp.raise_for_status()
 
-            logger.debug(f"[LISTENBRAINZ] Scrobbling: {artist} - {title} at {arrow.get(timestamp).format('YYYY-MM-DD HH:mm:ss')}")
+            logger.log("SCROBBLE", f"[LISTENBRAINZ] Scrobbling: {artist} - {title} at {arrow.get(timestamp).format('YYYY-MM-DD HH:mm:ss')}")
+            logger.debug(f"[LISTENBRAINZ response: {resp.text}]")
         except Exception as e:
             logger.error(f"[LISTENBRAINZ] Error scrobbling track: {e}")
             logger.log("SCROBBLE", f"[LISTENBRAINZ] Scrobble not confirmed: {artist} - {title} at {timestamp}")
@@ -128,8 +129,8 @@ class ListenBrainzService:
                 else:
                     raise ValueError("No recording_msid returned in response.")
         except Exception as e:
-            logger.error(f"[LISTENBRAINZ] Error scrobbling track: {e}")
-            logger.log("SCROBBLE", f"[LISTENBRAINZ] Scrobble not confirmed: {artist} - {title}")
+            logger.error(f"[LISTENBRAINZ] Error getting MSID: {e}")
+            logger.log("SCROBBLE", f"[LISTENBRAINZ] Love not confirmed - MSID error: {artist} - {title}")
 
         try:
             async with httpx.AsyncClient() as client:
@@ -138,7 +139,7 @@ class ListenBrainzService:
                     json_payload={"recording_msid": msid, "score": "1"}
                     resp = await client.request('POST', url, headers=self.auth_header, json=json_payload)
                     resp.raise_for_status()
-                    logger.info(f"[LISTENBRAINZ] Loved track: {artist} - {title} with MSID: {msid}")
+                    logger.log("SCROBBLE", f"[LISTENBRAINZ] Loved track: {artist} - {title} with MSID: {msid}")
                     logger.debug(f"[LISTENBRAINZ] Loving response: {resp.text}")
                 else:
                     raise ValueError("Cannot love track without MSID")
