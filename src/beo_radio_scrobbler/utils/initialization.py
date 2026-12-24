@@ -1,4 +1,6 @@
 from pathlib import Path
+from typing import Dict
+import httpx
 import shutil
 from ..config import logger
 
@@ -30,3 +32,18 @@ async def initialize_config():
     else:
         shutil.copy(Path(Path.cwd() / "sample-data" / "sample-station_rules.yaml"), sample_file)
         logger.info("Created sample station rules file.")
+
+
+async def validate_listenbrainz_token(auth_header: Dict = None) -> bool:
+    'Async Function to validate the TOKEN for listenrbainz'
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.request(
+                'GET', 
+                'https://api.listenbrainz.org/1/validate-token', 
+                headers=auth_header)
+            resp.raise_for_status()
+
+        return resp.response.json().get('valid')
+    except Exception as e:
+        logger.error(f"[LISTENBRAINZ] Error validating TOKEN: {e}")

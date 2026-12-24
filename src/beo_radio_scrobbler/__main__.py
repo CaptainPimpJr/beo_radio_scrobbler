@@ -9,7 +9,7 @@ from .config import LISTENBRAINZ_TOKEN
 from .config import BEO_IP
 from .scrobbler.scrobbler import Scrobbler, LastFmService, ListenBrainzService
 from .scrobbler.processor import station_logic
-from .utils.initialization import initialize_logging, initialize_config
+from .utils.initialization import initialize_logging, initialize_config, validate_listenbrainz_token
 from .state import LoveState2
 
 
@@ -37,11 +37,17 @@ async def main():
             services.append(LastFmService(network=network, tier=LASTFM_TIER, local_ts=LOCAL_TIMEZONE))
 
     if LISTENBRAINZ_TOKEN != 'abcd1234':
-        logger.info("ListenBrainz scrobbler enabled.")
+        
         auth_header = {
             "Authorization": f"Token {LISTENBRAINZ_TOKEN}"
             }
-        services.append(ListenBrainzService(auth_header=auth_header))
+
+        # validate TOKEN:
+        if await validate_listenbrainz_token(auth_header=auth_header):
+            services.append(ListenBrainzService(auth_header=auth_header))
+            logger.info("ListenBrainz scrobbler enabled.")
+        else:
+            logger.error("[LISTENBRAINZ] INVALID TOKEN. Service not enabled.")
 
     scrobbler = Scrobbler(
         services=services,
